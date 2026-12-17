@@ -3,528 +3,703 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>01 Executer</title>
-
 <style>
 :root {
-  --bg: #101110;
-  --panel: #191b19;
-  --panel2: #202320;
-  --border: #303430;
-  --green: #4ade80;
-  --red: #ef5350;
-  --orange: #f59e0b;
-  --text: #eeeeee;
-  --muted: #929992;
+  --bg:#101110;
+  --panel:#191b19;
+  --panel2:#202320;
+  --border:#303430;
+  --green:#4ade80;
+  --red:#ef5350;
+  --orange:#f59e0b;
+  --text:#eeeeee;
+  --muted:#929892;
 }
-
-* { box-sizing: border-box; }
-
+* { box-sizing:border-box; }
 body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: system-ui, sans-serif;
-  height: 100vh;
-  overflow: hidden;
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  min-height:100vh;
 }
-
-button, input, textarea { font: inherit; }
-
+button,input,textarea { font:inherit; }
 button {
-  background: var(--panel2);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 9px 13px;
-  cursor: pointer;
+  cursor:pointer;
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:10px 14px;
+  background:var(--panel2);
+  color:var(--text);
 }
-
-button:hover { border-color: var(--green); }
-.green { background: var(--green); color: #101510; font-weight: bold; }
-.orange { color: var(--orange); }
-.red { color: var(--red); }
-
+button:hover { border-color:var(--green); }
+button:disabled { opacity:.5; cursor:not-allowed; }
+.primary {
+  background:var(--green);
+  color:#07120a;
+  border-color:var(--green);
+  font-weight:bold;
+}
+.danger {
+  color:#ff7777;
+  border-color:#633333;
+}
 header {
-  height: 58px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 16px;
-  background: #151715;
-  border-bottom: 1px solid var(--border);
+  height:62px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:0 18px;
+  background:#151715;
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+  z-index:5;
 }
-
-.logo { font-size: 19px; font-weight: 900; }
-.logo span { color: var(--green); }
-.status { color: var(--muted); font-size: 12px; }
-.spacer { flex: 1; }
-
-main {
-  height: calc(100vh - 58px);
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr) 40%;
-  gap: 10px;
-  padding: 10px;
+.brand {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-weight:bold;
+  letter-spacing:1px;
 }
-
-.panel {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  overflow: hidden;
-  min-width: 0;
+.logo {
+  color:var(--green);
+  font-size:23px;
+  font-weight:900;
 }
-
-.sidebar { display: flex; flex-direction: column; }
-
-.section {
-  padding: 12px;
-  border-bottom: 1px solid var(--border);
-}
-
-.section h3 {
-  color: var(--muted);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  margin: 0 0 10px;
-}
-
-.items { display: flex; flex-direction: column; gap: 5px; }
-
-.item {
-  text-align: left;
-  background: transparent;
-  border-color: transparent;
-  width: 100%;
-}
-
-.item.active {
-  background: #263329;
-  border-color: #34533d;
-}
-
-.editor-panel, .preview-panel {
-  display: flex;
-  flex-direction: column;
-}
-
+.header-actions { display:flex; gap:8px; }
+main { padding:16px; max-width:1500px; margin:auto; }
 .toolbar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 7px;
-  padding: 9px;
-  border-bottom: 1px solid var(--border);
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:14px;
 }
-
-.tabs { display: flex; gap: 5px; overflow-x: auto; }
-
-.tab { white-space: nowrap; }
-.tab.active { color: var(--green); border-color: var(--green); }
-
-.filename {
-  padding: 9px 12px;
-  color: var(--muted);
-  font-size: 12px;
-  border-bottom: 1px solid var(--border);
+.project-name {
+  background:transparent;
+  color:white;
+  border:0;
+  border-bottom:1px solid var(--border);
+  padding:8px 3px;
+  font-size:18px;
+  width:min(260px,65vw);
 }
-
-.editor {
-  flex: 1;
-  width: 100%;
-  resize: none;
-  border: 0;
-  outline: none;
-  background: #111311;
-  color: #e5eae5;
-  padding: 16px;
-  font: 13px/1.6 monospace;
-  tab-size: 2;
+.workspace {
+  display:grid;
+  grid-template-columns:220px minmax(0,1fr);
+  gap:14px;
 }
-
+.panel {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
+  overflow:hidden;
+  min-width:0;
+}
+.panel-title {
+  padding:13px 14px;
+  border-bottom:1px solid var(--border);
+  font-size:13px;
+  font-weight:bold;
+  color:#c5cbc5;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.file-list { padding:8px; }
+.file-item {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:11px 10px;
+  border-radius:8px;
+  color:#c8cec8;
+  cursor:pointer;
+  font-size:13px;
+  overflow-wrap:anywhere;
+}
+.file-item.active {
+  background:#29332b;
+  color:var(--green);
+}
+.file-item:hover { background:var(--panel2); }
+.file-icon { color:var(--green); font-weight:bold; }
+.sidebar-buttons {
+  display:flex;
+  gap:7px;
+  padding:8px;
+  border-top:1px solid var(--border);
+}
+.sidebar-buttons button { flex:1; padding:9px 5px; font-size:12px; }
+.editor-panel { display:flex; flex-direction:column; min-height:560px; }
+.editor-top {
+  padding:10px 13px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  border-bottom:1px solid var(--border);
+  flex-wrap:wrap;
+}
+#activeFile { color:var(--green); font-size:13px; }
+.editor-actions { display:flex; gap:7px; }
+#editor {
+  width:100%;
+  flex:1;
+  min-height:480px;
+  resize:vertical;
+  border:0;
+  outline:none;
+  padding:17px;
+  background:#111311;
+  color:#d9e4d9;
+  font-family:Consolas,Monaco,monospace;
+  font-size:13px;
+  line-height:1.6;
+  tab-size:2;
+  white-space:pre;
+  overflow:auto;
+}
+.lower {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  margin-top:14px;
+}
 .preview-frame {
-  flex: 1;
-  width: 100%;
-  border: 0;
-  background: white;
+  width:100%;
+  height:320px;
+  background:white;
+  border:0;
+  display:block;
 }
-
-button:disabled { opacity: .4; cursor: not-allowed; }
-
-@media(max-width: 850px) {
-  body { height: auto; overflow: auto; }
-  main {
-    height: auto;
-    min-height: calc(100vh - 58px);
-    grid-template-columns: 1fr;
+.status-area { padding:14px; min-height:120px; }
+.status-line {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:13px;
+  margin-bottom:8px;
+}
+.dot {
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:var(--muted);
+}
+.dot.green { background:var(--green); }
+.dot.red { background:var(--red); }
+.dot.orange { background:var(--orange); }
+#messages {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+.finding {
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:10px;
+  margin-top:8px;
+  font-size:12px;
+  line-height:1.5;
+}
+.finding.blocked { border-color:#803c3c; }
+.finding.warning { border-color:#80602b; }
+.finding strong { display:block; margin-bottom:3px; }
+.publish-bar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:14px;
+  padding:14px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
+}
+.publish-bar p {
+  margin:4px 0 0;
+  color:var(--muted);
+  font-size:12px;
+}
+#publishButton {
+  background:var(--green);
+  color:#07120a;
+  font-weight:bold;
+  min-width:130px;
+  padding:13px 18px;
+}
+#publishButton:disabled { opacity:.5; }
+#publishedLink {
+  display:none;
+  color:var(--green);
+  overflow-wrap:anywhere;
+  font-size:13px;
+  margin-top:10px;
+}
+.notice {
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.5;
+  padding:12px 14px;
+  border-top:1px solid var(--border);
+}
+@media(max-width:750px) {
+  main { padding:10px; }
+  .workspace { grid-template-columns:1fr; }
+  .file-list {
+    display:flex;
+    flex-wrap:wrap;
+    gap:5px;
   }
-  .sidebar { min-height: 190px; }
-  .editor-panel { min-height: 480px; }
-  .preview-panel { min-height: 400px; }
+  .file-item { padding:9px; }
+  .editor-panel { min-height:480px; }
+  .lower { grid-template-columns:1fr; }
+  header { padding:0 11px; }
 }
 </style>
 </head>
-
 <body>
 
 <header>
-  <div class="logo"><span>01</span> EXECUTER</div>
-  <div class="status">Code workspace</div>
-  <div class="spacer"></div>
-  <span class="status" id="saveStatus">Saved locally</span>
-  <button id="newProject">+ Project</button>
-  <button class="green" id="runButton">▶ Run</button>
+  <div class="brand">
+    <span class="logo">01</span>
+    <span>EXECUTER</span>
+  </div>
+  <div class="header-actions">
+    <button id="runButton" onclick="runPreview()">Run</button>
+    <button onclick="saveWorkspace()">Save</button>
+  </div>
 </header>
 
 <main>
-
-  <aside class="panel sidebar">
-    <div class="section">
-      <h3>Projects</h3>
-      <div class="items" id="projectList"></div>
+  <div class="toolbar">
+    <div>
+      <input class="project-name" id="projectName"
+        value="My 01 Project" aria-label="Project name">
+      <div style="color:var(--muted);font-size:11px;margin-top:5px">
+        HTML · CSS · JavaScript workspace
+      </div>
     </div>
-
-    <div class="section" style="flex:1">
-      <h3>Files</h3>
-      <div class="items" id="fileList"></div>
-      <button style="width:100%;margin-top:10px" id="newFile">+ New file</button>
+    <div style="color:var(--muted);font-size:12px">
+      <span style="color:var(--green)">●</span> Local workspace
     </div>
+  </div>
 
-    <div class="section">
-      <button style="width:100%" id="exportButton">Export project</button>
+  <div class="workspace">
+    <aside class="panel">
+      <div class="panel-title">
+        <span>PROJECT FILES</span>
+        <span style="color:var(--green)">01</span>
+      </div>
+      <div class="file-list" id="fileList"></div>
+      <div class="sidebar-buttons">
+        <button onclick="addFile()">+ File</button>
+        <button onclick="deleteFile()" class="danger">Delete</button>
+      </div>
+      <div class="notice">
+        Your project is saved in this browser. Publishing sends the project
+        to your private Cloudflare publishing endpoint.
+      </div>
+    </aside>
+
+    <section class="panel editor-panel">
+      <div class="editor-top">
+        <span id="activeFile">index.html</span>
+        <div class="editor-actions">
+          <button onclick="runPreview()">Run Preview</button>
+        </div>
+      </div>
+      <textarea id="editor" spellcheck="false"
+        autocapitalize="off" autocomplete="off"
+        aria-label="Code editor"></textarea>
+    </section>
+  </div>
+
+  <div class="lower">
+    <section class="panel">
+      <div class="panel-title">
+        <span>LIVE PREVIEW</span>
+        <button onclick="runPreview()">Refresh</button>
+      </div>
+      <iframe id="preview" class="preview-frame"
+        sandbox="allow-scripts"></iframe>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">
+        <span>01 GUARDIAN</span>
+        <span style="color:var(--green)">● READY</span>
+      </div>
+      <div class="status-area">
+        <div class="status-line">
+          <span class="dot green" id="guardianDot"></span>
+          <strong id="guardianStatus">Waiting for publication</strong>
+        </div>
+        <div id="messages">
+          Guardian automatically checks your project when you press Publish.
+          There is no separate scan button.
+        </div>
+        <div id="findings"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="publish-bar">
+    <div>
+      <strong>01 PUBLISHER</strong>
+      <p>Guardian checks your project before it can be published.</p>
+      <div id="publishedLink"></div>
     </div>
-  </aside>
-
-  <section class="panel editor-panel">
-    <div class="toolbar">
-      <div class="tabs" id="tabs"></div>
-      <div class="spacer"></div>
-      <button id="renameFile">Rename</button>
-      <button class="red" id="deleteFile">Delete</button>
-    </div>
-
-    <div class="filename" id="filename"></div>
-    <textarea class="editor" id="editor"
-      spellcheck="false"
-      autocapitalize="off"
-      autocomplete="off"></textarea>
-  </section>
-
-  <section class="panel preview-panel">
-    <div class="toolbar">
-      <strong>Preview</strong>
-      <div class="spacer"></div>
-      <button id="refreshButton">Refresh</button>
-    </div>
-
-    <iframe class="preview-frame"
-      id="preview"
-      title="Code preview"
-      sandbox="allow-scripts"></iframe>
-  </section>
-
+    <button id="publishButton" onclick="publishProject()">
+      Publish Project
+    </button>
+  </div>
 </main>
 
 <script>
+const WORKER_URL =
+  "https://young-mouse-7336.greysonpjames.workers.dev";
+
 const STORAGE_KEY = "01_EXECUTER_WORKSPACE_V1";
 
-const starterFiles = {
-  "index.html": `<!DOCTYPE html>
+// The access code is kept in memory only.
+// It is not saved in localStorage.
+let sessionAccessCode = "";
+
+let files = {
+  "index.html": {
+    content: `<!DOCTYPE html>
 <html>
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My Website</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Hello from 01 Executer!</h1>
-  <p>Your website is working.</p>
-  <button id="hello">Click me</button>
+  <h1>Welcome to my website!</h1>
+  <p>Built with 01 Executer.</p>
+  <button id="helloButton">Click me</button>
   <script src="script.js"><\/script>
 </body>
-</html>`,
-
-  "style.css": `body {
+</html>`
+  },
+  "style.css": {
+    content: `body {
   font-family: Arial, sans-serif;
+  background: #f2f2f2;
+  color: #222;
   padding: 40px;
-  background: #101110;
-  color: white;
 }
 
 h1 {
-  color: #4ade80;
-}
-
-button {
-  padding: 12px 18px;
-  border: none;
-  border-radius: 8px;
-  background: #4ade80;
-}`,
-
-  "script.js": `document.querySelector("#hello")
-  ?.addEventListener("click", () => {
-    alert("01 Executer is working!");
+  color: #238c4b;
+}`
+  },
+  "script.js": {
+    content: `document.getElementById("helloButton")
+  .addEventListener("click", function() {
+    alert("Hello from 01 Executer!");
   });`
+  }
 };
 
-function createProject(name) {
-  return {
-    id: crypto.randomUUID(),
-    name,
-    files: structuredClone(starterFiles),
-    activeFile: "index.html"
-  };
+let activeFile = "index.html";
+let busy = false;
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+function saveWorkspace() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      files,
+      activeFile,
+      projectName: document.getElementById("projectName").value
+    }));
+    showMessage("Workspace saved in this browser.");
+  } catch (error) {
+    showMessage("Could not save workspace: " + error.message);
+  }
 }
 
 function loadWorkspace() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (saved && saved.projects?.length) return saved;
-  } catch (error) {}
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
 
-  const first = createProject("My First Project");
-
-  return {
-    projects: [first],
-    activeProject: first.id
-  };
-}
-
-let workspace = loadWorkspace();
-let activeFile = "index.html";
-
-function saveWorkspace() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(workspace));
-    document.getElementById("saveStatus").textContent = "Saved locally";
+    if (saved && saved.files && saved.files["index.html"]) {
+      files = saved.files;
+      activeFile = saved.activeFile || "index.html";
+      document.getElementById("projectName").value =
+        saved.projectName || "My 01 Project";
+    }
   } catch (error) {
-    document.getElementById("saveStatus").textContent = "Save failed";
+    console.warn("Could not load saved workspace.");
   }
 }
 
-function getProject() {
-  return workspace.projects.find(
-    p => p.id === workspace.activeProject
-  ) || workspace.projects[0];
-}
+function renderFiles() {
+  const list = document.getElementById("fileList");
+  list.innerHTML = "";
 
-function render() {
-  const project = getProject();
+  Object.keys(files).forEach(name => {
+    const item = document.createElement("div");
+    item.className =
+      "file-item" + (name === activeFile ? " active" : "");
 
-  if (!project) return;
+    const icon = document.createElement("span");
+    icon.className = "file-icon";
+    icon.textContent =
+      name.endsWith(".html") ? "H" :
+      name.endsWith(".css") ? "C" : "J";
 
-  if (!project.files[activeFile]) {
-    activeFile = project.activeFile || Object.keys(project.files)[0];
-  }
+    const label = document.createElement("span");
+    label.textContent = name;
 
-  const projects = document.getElementById("projectList");
-  projects.innerHTML = "";
-
-  workspace.projects.forEach(p => {
-    const button = document.createElement("button");
-    button.className = "item" +
-      (p.id === project.id ? " active" : "");
-    button.textContent = "▰ " + p.name;
-
-    button.onclick = () => {
-      workspace.activeProject = p.id;
-      activeFile = p.activeFile || Object.keys(p.files)[0];
-      render();
-      saveWorkspace();
-    };
-
-    projects.appendChild(button);
+    item.append(icon, label);
+    item.onclick = () => selectFile(name);
+    list.appendChild(item);
   });
-
-  const files = document.getElementById("fileList");
-  const tabs = document.getElementById("tabs");
-
-  files.innerHTML = "";
-  tabs.innerHTML = "";
-
-  Object.keys(project.files).forEach(name => {
-    const fileButton = document.createElement("button");
-    fileButton.className = "item" +
-      (name === activeFile ? " active" : "");
-    fileButton.textContent = "▤ " + name;
-
-    fileButton.onclick = () => selectFile(name);
-    files.appendChild(fileButton);
-
-    const tab = document.createElement("button");
-    tab.className = "tab" +
-      (name === activeFile ? " active" : "");
-    tab.textContent = name;
-    tab.onclick = () => selectFile(name);
-    tabs.appendChild(tab);
-  });
-
-  document.getElementById("filename").textContent =
-    project.name + " / " + activeFile;
-
-  document.getElementById("editor").value =
-    project.files[activeFile] || "";
 }
 
 function selectFile(name) {
+  if (!files[name]) return;
+
   activeFile = name;
-  getProject().activeFile = name;
-  render();
+  document.getElementById("editor").value = files[name].content;
+  document.getElementById("activeFile").textContent = name;
+  renderFiles();
 }
 
 document.getElementById("editor").addEventListener("input", event => {
-  getProject().files[activeFile] = event.target.value;
-  saveWorkspace();
+  files[activeFile].content = event.target.value;
 });
 
-document.getElementById("newProject").onclick = () => {
-  const name = prompt("Enter a project name:");
+function addFile() {
+  const name = prompt("Enter a filename ending in .html, .css, or .js:");
 
-  if (!name || !name.trim()) return;
+  if (!name) return;
 
-  const project = createProject(name.trim());
-  workspace.projects.push(project);
-  workspace.activeProject = project.id;
-  activeFile = "index.html";
+  if (!/^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\.(html|css|js)$/i.test(name)) {
+    alert("Please use a valid HTML, CSS, or JavaScript filename.");
+    return;
+  }
 
-  render();
-  saveWorkspace();
-};
-
-document.getElementById("newFile").onclick = () => {
-  const name = prompt("Enter a filename, including its extension:");
-
-  if (!name || !name.trim()) return;
-
-  const project = getProject();
-  const filename = name.trim();
-
-  if (project.files[filename] !== undefined) {
+  if (files[name]) {
     alert("That file already exists.");
     return;
   }
 
-  project.files[filename] = "";
-  activeFile = filename;
-  project.activeFile = filename;
-
-  render();
+  files[name] = { content: "" };
+  selectFile(name);
   saveWorkspace();
-};
+}
 
-document.getElementById("renameFile").onclick = () => {
-  const name = prompt("New filename:", activeFile);
-
-  if (!name || !name.trim() || name === activeFile) return;
-
-  const project = getProject();
-  const filename = name.trim();
-
-  if (project.files[filename] !== undefined) {
-    alert("That filename already exists.");
-    return;
-  }
-
-  project.files[filename] = project.files[activeFile];
-  delete project.files[activeFile];
-
-  activeFile = filename;
-  project.activeFile = filename;
-
-  render();
-  saveWorkspace();
-};
-
-document.getElementById("deleteFile").onclick = () => {
-  const project = getProject();
-
-  if (Object.keys(project.files).length <= 1) {
-    alert("A project must have at least one file.");
+function deleteFile() {
+  if (activeFile === "index.html") {
+    alert("You cannot delete index.html.");
     return;
   }
 
   if (!confirm("Delete " + activeFile + "?")) return;
 
-  delete project.files[activeFile];
-
-  activeFile = Object.keys(project.files)[0];
-  project.activeFile = activeFile;
-
-  render();
+  delete files[activeFile];
+  activeFile = "index.html";
+  selectFile(activeFile);
   saveWorkspace();
-};
-
-function runProject() {
-  const files = getProject().files;
-
-  let html = files["index.html"] ||
-             files["Index.html"] ||
-             "<h2>No index.html file found.</h2>";
-
-  const css = files["style.css"] || "";
-  const js = files["script.js"] || "";
-
-  html = html.replace(
-    /<link[^>]+href=["'](?:\.\/)?style\.css["'][^>]*>/gi,
-    ""
-  );
-
-  html = html.replace(
-    /<script[^>]+src=["'](?:\.\/)?script\.js["'][^>]*><\/script>/gi,
-    ""
-  );
-
-  const style = "<style>" +
-    css.replace(/<\/style/gi, "<\\/style") +
-    "</style>";
-
-  const script = "<script>" +
-    js.replace(/<\/script/gi, "<\\/script") +
-    "<\/script>";
-
-  if (html.includes("</head>")) {
-    html = html.replace("</head>", style + "</head>");
-  } else {
-    html = style + html;
-  }
-
-  if (html.includes("</body>")) {
-    html = html.replace("</body>", script + "</body>");
-  } else {
-    html += script;
-  }
-
-  document.getElementById("preview").srcdoc = html;
 }
 
-document.getElementById("runButton").onclick = runProject;
-document.getElementById("refreshButton").onclick = runProject;
+function runPreview() {
+  const html = files["index.html"]?.content || "";
+  const css = files["style.css"]?.content || "";
+  const js = files["script.js"]?.content || "";
 
-document.getElementById("exportButton").onclick = () => {
-  const project = getProject();
+  // Replace the default linked CSS and JS with local project files.
+  let output = html;
 
-  const blob = new Blob(
-    [JSON.stringify(project, null, 2)],
-    { type: "application/json" }
+  output = output.replace(
+    /<link\b[^>]*href\s*=\s*["']style\.css["'][^>]*>/gi,
+    "<style>" + css + "</style>"
   );
 
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
+  output = output.replace(
+    /<script\b[^>]*src\s*=\s*["']script\.js["'][^>]*>\s*<\/script>/gi,
+    "<script>" + js + "<\/script>"
+  );
 
-  link.href = url;
-  link.download = project.name.replace(/[^a-z0-9-_]/gi, "-") +
-    ".json";
+  document.getElementById("preview").srcdoc = output;
+  showMessage("Preview updated.");
+}
 
-  link.click();
-  URL.revokeObjectURL(url);
-};
+function showMessage(message) {
+  document.getElementById("messages").textContent = message;
+}
 
-render();
-runProject();
-saveWorkspace();
+function setGuardian(status, message) {
+  const dot = document.getElementById("guardianDot");
+  const label = document.getElementById("guardianStatus");
+
+  dot.className = "dot";
+  if (status === "APPROVED") dot.classList.add("green");
+  else if (status === "BLOCKED") dot.classList.add("red");
+  else dot.classList.add("orange");
+
+  label.textContent = status;
+  showMessage(message);
+}
+
+function displayFindings(findings) {
+  const container = document.getElementById("findings");
+  container.innerHTML = "";
+
+  (findings || []).forEach(item => {
+    const div = document.createElement("div");
+    div.className =
+      "finding " + (item.level === "BLOCKED" ? "blocked" : "warning");
+
+    const strong = document.createElement("strong");
+    strong.textContent = item.level + " · " + item.name;
+
+    const detail = document.createElement("div");
+    detail.textContent =
+      (item.file ? item.file + ": " : "") + item.reason;
+
+    div.append(strong, detail);
+    container.appendChild(div);
+  });
+}
+
+function getProjectFiles() {
+  return Object.keys(files).map(name => ({
+    name,
+    content: files[name].content
+  }));
+}
+
+async function publishProject() {
+  if (busy) return;
+
+  const projectFiles = getProjectFiles();
+
+  if (!files["index.html"]) {
+    alert("Your project needs index.html.");
+    return;
+  }
+
+  if (!sessionAccessCode) {
+    sessionAccessCode = prompt("Enter your 01 publishing access code:");
+
+    if (!sessionAccessCode) {
+      sessionAccessCode = "";
+      return;
+    }
+  }
+
+  busy = true;
+
+  const button = document.getElementById("publishButton");
+  button.disabled = true;
+  button.textContent = "Checking project...";
+
+  document.getElementById("publishedLink").style.display = "none";
+  document.getElementById("findings").innerHTML = "";
+
+  setGuardian("CHECKING", "01 Guardian is checking your project on Cloudflare...");
+
+  try {
+    const response = await fetch(WORKER_URL + "/publish", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        accessCode: sessionAccessCode,
+        files: projectFiles
+      })
+    });
+
+    const result = await response.json();
+
+    if (response.status === 401) {
+      sessionAccessCode = "";
+      setGuardian("BLOCKED", "The access code was incorrect. Enter it again when you retry.");
+      return;
+    }
+
+    if (result.guardian) {
+      displayFindings(result.guardian.findings);
+
+      if (result.guardian.status !== "APPROVED") {
+        setGuardian(
+          result.guardian.status,
+          "01 Guardian did not approve this project. Fix the listed findings before publishing."
+        );
+        return;
+      }
+    }
+
+    if (!response.ok || !result.success) {
+      setGuardian(
+        "BLOCKED",
+        result.error || "The publishing request failed."
+      );
+      return;
+    }
+
+    setGuardian("APPROVED", "01 Guardian approved the project. GitHub accepted the publication.");
+
+    const link = document.getElementById("publishedLink");
+    link.style.display = "block";
+    link.textContent = "Open published website: " + result.publication.url;
+
+    const anchor = document.createElement("a");
+    anchor.href = result.publication.url;
+    anchor.target = "_blank";
+    anchor.rel = "noopener noreferrer";
+    anchor.textContent = "Open website";
+    anchor.style.color = "var(--green)";
+    anchor.style.display = "block";
+    anchor.style.marginTop = "8px";
+
+    link.appendChild(document.createElement("br"));
+    link.appendChild(anchor);
+
+    saveWorkspace();
+
+  } catch (error) {
+    setGuardian(
+      "BLOCKED",
+      "Could not contact Cloudflare. Check your connection and Worker URL. Details: " +
+      error.message
+    );
+  } finally {
+    busy = false;
+    button.disabled = false;
+    button.textContent = "Publish Project";
+  }
+}
+
+loadWorkspace();
+renderFiles();
+selectFile(activeFile);
+runPreview();
 </script>
 
 </body>
